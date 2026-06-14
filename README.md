@@ -2,8 +2,51 @@
 <h1> Matrix Digital - Verificador Potência de 2 </h1>
 </center>
 
-## Fundamentos Aprofundados da Linguagem Assembly e Arquitetura de Computadores
+## Contextualização e Objetivos de Aprendizado
 
+O projeto Matrix Digital consiste no desenvolvimento e na documentação técnica de um software nativo de baixo nível para a arquitetura de processadores x86-64, projetado especificamente para operar no ecossistema Windows. O objetivo central do trabalho é construir um algoritmo puramente estruturado em linguagem Assembly utilizando o montador NASM, capaz de interagir de forma dinâmica com o usuário através de chamadas do sistema operacional para capturar um número inteiro e validar, por meio de um loop iterativo exponencial e instruções de desvio condicional, se este valor pertence à sequência geométrica das potências de base 2.
+
+Cabe ressaltar que este projeto foi integralmente desenvolvido com fins estritamente acadêmicos e pedagógicos. Trata-se de um trabalho focado no estudo aprofundado dos mecanismos físicos de hardware, detalhando o funcionamento dos registradores da CPU, o alinhamento estrito da pilha de execução conforme a convenção de chamadas da Microsoft, o mapeamento de segmentos protegidos de memória RAM e a criação de uma documentação científica de engenharia de software dividida em páginas, estabelecendo um contraponto prático entre o desempenho bruto do código de máquina e as camadas de abstração das linguagens modernas.
+
+## Guia de Compilação, Linkagem e Execução no Ambiente Windows
+
+A transformação de um código-fonte escrito em linguagem Assembly (`.asm`) para um arquivo binário executável final (`.exe`) no ecossistema Windows requer um processo de duas etapas distintas e complementares: a montagem e a linkagem. Para este projeto, o ambiente de desenvolvimento utilizado baseia-se no **MSYS2**, utilizando o subsistema **UCRT64** (Universal C Runtime), que fornece as ferramentas de baixo nível necessárias para interagir com as bibliotecas nativas do sistema operacional. O fluxo de comandos detalhado a seguir descreve como o código-fonte do *Matrix Digital* é processado, traduzido e acoplado às rotinas do núcleo do Windows.
+
+### Processo de Montagem com o NASM
+
+A primeira fase consiste em submeter o arquivo de texto puro contendo as mnemônicas ao **NASM (Netwide Assembler)**. O objetivo desta etapa não é gerar o programa final, mas sim traduzir a lógica estruturada em instruções binárias intermediárias conhecidas como código objeto. Para realizar este procedimento, utiliza-se o seguinte comando no terminal:
+
+```bash
+nasm -f win64 -o MatrixDigital.obj MatrixDigital.asm
+```
+
+A diretiva -f win64 instrui formalmente o montador a estruturar o arquivo de saída utilizando o formato de objeto específico para a arquitetura do Windows de 64 bits (conhecido como COFF - Common Object File Format). O parâmetro -o MatrixDigital.obj define o nome do arquivo binário intermediário resultante, enquanto MatrixDigital.asm aponta para o código-fonte original. Neste estágio, o arquivo .obj gerado já contém as instruções de máquina, porém ele ainda é incapaz de ser executado, pois as referências a funções externas como printf, scanf e ExitProcess encontram-se em um estado "aberto" (não resolvidas), aguardando o mapeamento de seus endereços de memória reais.
+
+### Processo de Linkagem com o GNU Linker (ld)  
+
+A segunda e crucial etapa é a linkagem, executada pelo utilitário ld (GNU Linker). O papel do linkador é inspecionar o arquivo objeto intermediário, interceptar todas as chamadas a funções externas que importamos ao longo do código e costurá-las com os binários pré-compilados do próprio sistema operacional Windows e do compilador C. O comando complexo para consolidar o executável é estruturado da seguinte forma:
+
+```bash
+ld -o MatrixDigital.exe MatrixDigital.obj "C:\msys64\ucrt64\lib\libkernel32.a" "C:\msys64\ucrt64\lib\libmsvcrt.a"
+```
+
+Neste comando, a flag -o MatrixDigital.exe define o nome do software final consolidado. Em seguida, injetamos o nosso arquivo objeto MatrixDigital.obj e passamos os caminhos absolutos de duas bibliotecas estáticas fundamentais do ecossistema Windows fornecidas pelo MSYS2:
+
+**libkernel32.a:** É a biblioteca que encapsula a API principal do núcleo do Windows. É ela quem resolve a função ExitProcess, permitindo que o nosso programa devolva o controle dos registradores e encerre a execução limpando o processo da memória RAM sem gerar falhas de segmentação.
+
+**libmsvcrt.a:** É a biblioteca de tempo de execução do Microsoft Visual C (Microsoft C Runtime). Ela é a responsável direta por fornecer os códigos internos e os algoritmos que fazem o printf projetar os caracteres na tela do prompt e o scanf capturar as interrupções do teclado.
+
+### Execução do Software
+
+Após o linkador mapear todos os endereços e consolidar as amarras do software com o sistema operacional, o arquivo MatrixDigital.exe estará pronto para execução nativa. Para rodar o programa a partir do terminal configurado, basta disparar o comando de chamada local:
+
+```bash
+MatrixDigital.exe
+```
+
+Ao ser inicializado, o Windows alocará o segmento de dados estáticos, configurará o ponteiro de pilha e disparará a execução a partir do rótulo main, exibindo o cabeçalho estilizado e iniciando a verificação matemática de potências de base 2 estudada neste projeto.
+
+## Fundamentos Aprofundados da Linguagem Assembly e Arquitetura de Computadores
 
 A linguagem Assembly (ou linguagem de montagem) representa a primeira camada de abstração legível por seres humanos acima do código de máquina puro, que é constituído estritamente por sequências binárias de tensões elétricas altas e baixas (0s e 1s). Ao contrário das linguagens de alto nível modernas, que priorizam a portabilidade entre plataformas e a produtividade do desenvolvedor através de ecossistemas complexos, o Assembly possui uma filosofia de simetria quase linear com a arquitetura do hardware subjacente. Isso significa que o desenvolvimento nesta linguagem não se baseia em conceitos genéricos de engenharia de software, mas sim no mapeamento explícito dos componentes físicos da Unidade Central de Processamento (CPU), exigindo do programador o conhecimento milimétrico sobre registradores, barramentos de dados, sinalizadores de estado (flags) e gerenciamento manual da memória RAM.
 
